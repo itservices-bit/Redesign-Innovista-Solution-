@@ -3,7 +3,8 @@ Innovating Digital Solutions, Empowering Business Growth.
 
 
 ## update github repo
-git status
-git add .
-git commit -m "Describe your update here"
-git push
+1.git status
+
+2. git add .
+3. git commit -m "Describe your update here"
+4. git push

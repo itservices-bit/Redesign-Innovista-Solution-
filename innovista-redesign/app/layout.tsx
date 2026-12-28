@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ScrollProgress } from "./components/motion-effects";
 import { ThemeProvider } from "./components/theme-provider";
 import { ChatWidget } from "./components/chatbot/chat-widget";
+import { WhatsAppFloat } from "./components/whatsapp-float";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ScrollProgress />
           {children}
           <ChatWidget />
+          <WhatsAppFloat />
         </ThemeProvider>
       </body>
     </html>

@@ -14,6 +14,10 @@ const QUICK_BUTTONS = [
   { label: "Talk to a human", value: "human" },
 ];
 
+const ASSISTANT_AVATAR = "/images/innovista-ai-assistant-badge.png";
+
+export { ASSISTANT_AVATAR };
+
 // ── Shared Lead type ──────────────────────────────────────────────
 export type Lead = {
   name: string;
@@ -469,6 +473,7 @@ export function ChatWidget() {
               role="status"
               aria-live="polite"
             >
+              <Image src={ASSISTANT_AVATAR} alt="Innovista AI Assistant" width={20} height={20} className="chat-pill-badge" />
               <span>Chat with us</span>
               <button className="chat-pill-close" onClick={dismissPill} aria-label="Dismiss">
                 ✕
@@ -488,13 +493,7 @@ export function ChatWidget() {
           <div className="chat-panel">
             <div className="chat-header">
               <div className="chat-header-left">
-                <Image
-                  src="/images/bot-avatar.png"
-                  alt=""
-                  width={36}
-                  height={36}
-                  className="chat-bot-avatar"
-                />
+                <Image src={ASSISTANT_AVATAR} alt="" width={36} height={36} className="chat-bot-avatar" />
                 <div className="chat-header-info">
                   <div className="chat-header-title">Innovista Assistant</div>
                   <div className="chat-header-status">

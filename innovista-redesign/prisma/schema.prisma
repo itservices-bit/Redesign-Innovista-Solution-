@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  CREATED
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+model Order {
+  id              String     @id
+  service         String
+  plan            String
+  amountCents     Int
+  currency        String
+  status          OrderStatus
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+  website         String?
+  provider        String
+  providerOrderId String?
+  providerPaymentId String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+}
+
+model WebhookEvent {
+  id         String   @id @default(cuid())
+  provider   String
+  eventId    String
+  processedAt DateTime @default(now())
+
+  @@unique([provider, eventId])
+}

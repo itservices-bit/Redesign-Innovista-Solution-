@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function CheckoutFailure() { return <main className="checkout-page"><section className="checkout-result"><div className="eyebrow">PAYMENT NOT VERIFIED</div><h1>Let’s try <span className="serif-accent">again.</span></h1><p>We could not verify this payment. No plan access was confirmed. Please return to your service page and retry.</p><Link className="button button-lime" href="/services/seo">Return to SEO <span>↗</span></Link></section></main>; }

@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function CheckoutSuccess() { return <main className="checkout-page"><section className="checkout-result"><div className="eyebrow">PAYMENT RECEIVED</div><h1>You’re <span className="serif-accent">all set.</span></h1><p>Your payment was verified successfully. The Innovista team will follow up using the details you provided.</p><Link className="button button-lime" href="/services">Explore services <span>↗</span></Link></section></main>; }

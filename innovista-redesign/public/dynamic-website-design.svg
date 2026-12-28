@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none">
+<defs>
+ <linearGradient id="bg" x1="180" y1="130" x2="1050" y2="800" gradientUnits="userSpaceOnUse"><stop stop-color="#132C5A"/><stop offset="1" stop-color="#080F28"/></linearGradient>
+ <linearGradient id="accent" x1="280" y1="230" x2="900" y2="700" gradientUnits="userSpaceOnUse"><stop stop-color="#22D3EE"/><stop offset=".52" stop-color="#398BFF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+ <linearGradient id="panel" x1="300" y1="250" x2="900" y2="690" gradientUnits="userSpaceOnUse"><stop stop-color="#1D376C"/><stop offset="1" stop-color="#101D43"/></linearGradient>
+ <linearGradient id="screen" x1="350" y1="300" x2="850" y2="650" gradientUnits="userSpaceOnUse"><stop stop-color="#172E5A"/><stop offset="1" stop-color="#0B1737"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="28"/></filter>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#020817" flood-opacity=".55"/></filter>
+</defs>
+<ellipse cx="600" cy="755" rx="470" ry="48" fill="#2475E8" opacity=".2" filter="url(#glow)"/>
+<rect x="100" y="90" width="1000" height="700" rx="58" fill="url(#bg)"/>
+<circle cx="850" cy="270" r="230" fill="#1656B8" opacity=".14" filter="url(#glow)"/>
+<circle cx="850" cy="270" r="185" stroke="#2E74D6" stroke-width="2" opacity=".4"/>
+<circle cx="850" cy="270" r="145" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="5 14" opacity=".45"/>
+<g fill="#3B82F6" opacity=".5"><circle cx="180" cy="190" r="4"/><circle cx="210" cy="190" r="4"/><circle cx="240" cy="190" r="4"/><circle cx="270" cy="190" r="4"/><circle cx="180" cy="220" r="4"/><circle cx="210" cy="220" r="4"/><circle cx="240" cy="220" r="4"/><circle cx="270" cy="220" r="4"/></g>
+<!-- code panel -->
+<g filter="url(#shadow)">
+ <rect x="155" y="185" width="260" height="190" rx="22" fill="#172C58" stroke="#416DB1" stroke-width="2"/>
+ <path d="M155 225h260" stroke="#31548C" stroke-width="2"/>
+ <circle cx="181" cy="205" r="6" fill="#22D3EE"/><circle cx="203" cy="205" r="6" fill="#647DEB"/><circle cx="225" cy="205" r="6" fill="#A78BFA"/>
+ <path d="m190 263-18 17 18 17M220 263l18 17-18 17M265 260l-16 40" stroke="#4CB8FF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="290" y="258" width="85" height="10" rx="5" fill="#8B5CF6"/><rect x="290" y="283" width="65" height="10" rx="5" fill="#22D3EE"/><rect x="190" y="325" width="170" height="9" rx="4.5" fill="#42659B"/>
+</g>
+<!-- monitor -->
+<g filter="url(#shadow)">
+ <rect x="290" y="270" width="690" height="440" rx="30" fill="#0A1532" stroke="#5AA8FF" stroke-width="5"/>
+ <rect x="310" y="290" width="650" height="400" rx="19" fill="url(#screen)"/>
+ <path d="M310 352h650" stroke="#294778" stroke-width="2"/>
+</g>
+<!-- header -->
+<path d="M350 321l20-13 20 13-20 13z" fill="url(#accent)"/><text x="402" y="328" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#EAF4FF">NOVA</text>
+<text x="590" y="326" font-family="Arial,sans-serif" font-size="15" fill="#A9BEDF">Home</text><text x="660" y="326" font-family="Arial,sans-serif" font-size="15" fill="#A9BEDF">Services</text><text x="750" y="326" font-family="Arial,sans-serif" font-size="15" fill="#A9BEDF">About</text>
+<rect x="830" y="304" width="105" height="36" rx="18" fill="url(#accent)"/><text x="852" y="327" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="white">LET'S TALK</text>
+<!-- hero content -->
+<text x="365" y="415" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3" fill="#39C9F4">SMART DIGITAL EXPERIENCES</text>
+<text x="365" y="470" font-family="Arial,sans-serif" font-size="45" font-weight="700" fill="#F2F7FF">Websites that</text>
+<text x="365" y="520" font-family="Arial,sans-serif" font-size="45" font-weight="700" fill="#8BB8FF">move with you.</text>
+<text x="365" y="555" font-family="Arial,sans-serif" font-size="17" fill="#A9BEDF">Flexible, responsive and built to evolve.</text>
+<rect x="365" y="580" width="150" height="43" rx="21" fill="url(#accent)"/><text x="390" y="607" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="white">Explore more</text>
+<!-- hero image placeholder -->
+<rect x="685" y="390" width="220" height="155" rx="20" fill="#203D75" stroke="#4D8BDA" stroke-width="2"/>
+<rect x="704" y="408" width="182" height="118" rx="12" fill="#274E91"/>
+<circle cx="790" cy="452" r="27" fill="#3D8DEB" opacity=".7"/><path d="m718 510 48-52 34 32 29-25 45 45z" fill="url(#accent)" opacity=".85"/>
+<!-- feature cards -->
+<g>
+ <rect x="350" y="635" width="180" height="42" rx="12" fill="#1A3566" stroke="#315C9D"/><circle cx="375" cy="656" r="11" fill="#1B78C8"/><path d="m375 648 3 7 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#B9F3FF"/><text x="397" y="662" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#DCEBFF">Fast performance</text>
+ <rect x="545" y="635" width="180" height="42" rx="12" fill="#1A3566" stroke="#315C9D"/><rect x="563" y="646" width="17" height="17" rx="3" stroke="#6DD5FF" stroke-width="2"/><path d="M568 668h17" stroke="#6DD5FF" stroke-width="2"/><text x="590" y="662" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#DCEBFF">Fully responsive</text>
+ <rect x="740" y="635" width="180" height="42" rx="12" fill="#1A3566" stroke="#315C9D"/><circle cx="765" cy="656" r="11" stroke="#A78BFA" stroke-width="3"/><path d="M765 649v14M758 656h14" stroke="#A78BFA" stroke-width="2"/><text x="786" y="662" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#DCEBFF">Easy to manage</text>
+</g>
+<!-- responsive mobile -->
+<g filter="url(#shadow)">
+ <rect x="890" y="440" width="175" height="315" rx="30" fill="#0B1532" stroke="#6B9FEA" stroke-width="4"/>
+ <rect x="904" y="460" width="147" height="275" rx="19" fill="#152B57"/>
+ <rect x="947" y="449" width="60" height="5" rx="2.5" fill="#5A7FB7"/>
+ <rect x="920" y="482" width="115" height="22" rx="7" fill="#244B88"/>
+ <rect x="920" y="520" width="115" height="74" rx="10" fill="#244D8B"/>
+ <path d="m930 580 29-32 19 17 17-14 30 29z" fill="url(#accent)"/>
+ <rect x="920" y="610" width="90" height="8" rx="4" fill="#6E91C7"/><rect x="920" y="628" width="110" height="8" rx="4" fill="#3E5F98"/>
+ <rect x="920" y="658" width="95" height="28" rx="14" fill="url(#accent)"/>
+</g>
+<!-- settings gear -->
+<g transform="translate(190 590)">
+ <circle r="55" fill="#172F68" stroke="#4C82DB" stroke-width="3"/>
+ <path d="M-8-38h16l5 15 13-7 11 11-7 13 15 5v16l-15 5 7 13-11 11-13-7-5 15H-8l-5-15-13 7-11-11 7-13-15-5v-16l15-5-7-13 11-11 13 7z" fill="#4E80D8"/>
+ <circle r="18" fill="#101D43" stroke="#9ADFFF" stroke-width="4"/>
+</g>
+<!-- sync badge -->
+<g filter="url(#shadow)">
+ <circle cx="1000" cy="185" r="68" fill="#193B79" stroke="#4E8BE5" stroke-width="3"/>
+ <path d="M968 177a35 35 0 0 1 58-19l12 12M1038 170l1-24-24 2M1032 193a35 35 0 0 1-58 19l-12-12M962 200l-1 24 24-2" stroke="#63DDFB" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M430 145c105-45 210-35 290 15" stroke="#3E8BFA" stroke-width="3" stroke-dasharray="6 12" opacity=".6"/>
+<path d="m700 145 22 15-27 7" stroke="#3E8BFA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

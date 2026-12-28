@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none">
+<defs>
+  <linearGradient id="blue" x1="190" y1="240" x2="850" y2="700" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#155EEF"/></linearGradient>
+  <linearGradient id="screen" x1="260" y1="300" x2="900" y2="700" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#EAF3FF"/></linearGradient>
+  <linearGradient id="metal" x1="300" y1="690" x2="820" y2="780" gradientUnits="userSpaceOnUse"><stop stop-color="#DCEBFF"/><stop offset=".5" stop-color="#8DB5E8"/><stop offset="1" stop-color="#DCEBFF"/></linearGradient>
+  <linearGradient id="bag" x1="850" y1="470" x2="1020" y2="760" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#155EEF"/></linearGradient>
+  <filter id="shadow" x="100" y="120" width="1000" height="720" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="24"/></filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#174A91" flood-opacity=".16"/></filter>
+</defs>
+<ellipse cx="575" cy="740" rx="460" ry="48" fill="#7BA9E5" opacity=".18" filter="url(#shadow)"/>
+<circle cx="575" cy="420" r="330" fill="#EAF4FF"/>
+<circle cx="575" cy="420" r="285" stroke="#C7DDFB" stroke-width="2" stroke-dasharray="5 14"/>
+<!-- floating benefits -->
+<g filter="url(#soft)">
+ <rect x="100" y="175" width="245" height="100" rx="22" fill="white" stroke="#D8E7FB"/>
+ <circle cx="145" cy="225" r="27" fill="#E5F1FF"/><path d="M133 224l9 9 17-20" stroke="#1769E8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+ <text x="185" y="218" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#102B50">Secure</text><text x="185" y="245" font-family="Arial,sans-serif" font-size="22" fill="#315477">checkout</text>
+ <rect x="800" y="160" width="255" height="100" rx="22" fill="white" stroke="#D8E7FB"/>
+ <circle cx="850" cy="210" r="27" fill="#E5F1FF"/><path d="M850 193v18l13 8" stroke="#1769E8" stroke-width="5" stroke-linecap="round"/>
+ <text x="892" y="203" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#102B50">Fast</text><text x="892" y="231" font-family="Arial,sans-serif" font-size="21" fill="#315477">payments</text>
+ <rect x="870" y="325" width="215" height="92" rx="20" fill="white" stroke="#D8E7FB"/>
+ <path d="M900 360h38l-5 25h-29zM907 351h23l5 9h-34z" stroke="#1769E8" stroke-width="4" stroke-linejoin="round"/>
+ <text x="952" y="365" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#102B50">More sales</text><text x="952" y="390" font-family="Arial,sans-serif" font-size="17" fill="#315477">online store</text>
+</g>
+<!-- laptop body -->
+<g filter="url(#soft)">
+ <rect x="190" y="300" width="760" height="420" rx="28" fill="#15345C"/>
+ <rect x="207" y="317" width="726" height="382" rx="17" fill="url(#screen)"/>
+ <path d="M155 720h830l-65 45H220z" fill="url(#metal)" stroke="#7DA4D5" stroke-width="3"/>
+ <path d="M475 724h190l-16 20H490z" fill="#7197C8" opacity=".65"/>
+</g>
+<!-- storefront UI -->
+<rect x="235" y="345" width="670" height="54" rx="12" fill="white"/>
+<rect x="258" y="360" width="36" height="25" rx="6" fill="url(#blue)"/>
+<path d="M267 379v-12l9-6 9 6v12" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="308" y="378" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#17365D">SHOP</text>
+<text x="475" y="377" font-family="Arial,sans-serif" font-size="16" fill="#54708F">Home</text><text x="555" y="377" font-family="Arial,sans-serif" font-size="16" fill="#54708F">Collections</text><text x="670" y="377" font-family="Arial,sans-serif" font-size="16" fill="#54708F">About</text>
+<circle cx="855" cy="372" r="15" fill="#E8F2FF"/><path d="M848 369h14l-2 11h-10zM851 366a4 4 0 0 1 8 0" stroke="#1769E8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="245" y="420" width="640" height="52" rx="13" fill="#F2F7FF" stroke="#D9E7F8"/>
+<circle cx="274" cy="446" r="11" stroke="#4B83C8" stroke-width="2.5"/><path d="m282 454 9 8" stroke="#4B83C8" stroke-width="2.5" stroke-linecap="round"/>
+<text x="305" y="452" font-family="Arial,sans-serif" font-size="17" fill="#8195B0">Search products, brands and more...</text>
+<!-- product cards -->
+<g>
+ <rect x="245" y="490" width="145" height="165" rx="14" fill="white" stroke="#DCE8F8"/>
+ <rect x="260" y="505" width="115" height="88" rx="10" fill="#EAF3FF"/><path d="M282 560l22-38 18 24 13-14 25 31z" fill="#9BC5F7"/><path d="M291 540c0-12 18-12 18 0" stroke="#1769E8" stroke-width="5"/>
+ <text x="261" y="616" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#193A61">Everyday shoes</text><text x="261" y="640" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#1769E8">$59.00</text>
+ <rect x="405" y="490" width="145" height="165" rx="14" fill="white" stroke="#DCE8F8"/>
+ <rect x="420" y="505" width="115" height="88" rx="10" fill="#EAF3FF"/><path d="M455 527q22-20 44 0l-5 48h-34z" fill="#193A61"/><path d="M455 536q22 10 44 0" stroke="#38BDF8" stroke-width="4"/>
+ <text x="421" y="616" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#193A61">Wireless audio</text><text x="421" y="640" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#1769E8">$89.00</text>
+ <rect x="565" y="490" width="145" height="165" rx="14" fill="white" stroke="#DCE8F8"/>
+ <rect x="580" y="505" width="115" height="88" rx="10" fill="#EAF3FF"/><rect x="617" y="518" width="42" height="62" rx="10" fill="#263F67"/><rect x="623" y="525" width="30" height="46" rx="6" fill="#5BC7F5"/><circle cx="638" cy="575" r="2" fill="white"/>
+ <text x="581" y="616" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#193A61">Smart watch</text><text x="581" y="640" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#1769E8">$129.00</text>
+ <rect x="725" y="490" width="145" height="165" rx="14" fill="white" stroke="#DCE8F8"/>
+ <rect x="740" y="505" width="115" height="88" rx="10" fill="#EAF3FF"/><path d="M768 534h59l-7 42h-45z" fill="#38A5F5"/><path d="M777 534v-8a20 20 0 0 1 40 0v8" stroke="#1769E8" stroke-width="5"/>
+ <text x="741" y="616" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#193A61">Classic tee</text><text x="741" y="640" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#1769E8">$35.00</text>
+</g>
+<!-- add to cart button -->
+<rect x="430" y="670" width="280" height="40" rx="20" fill="url(#blue)"/><path d="M455 682h18l-3 15h-12zM458 678a6 6 0 0 1 12 0" stroke="white" stroke-width="2.5" stroke-linejoin="round"/><text x="490" y="696" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="white">ADD TO CART</text>
+<!-- cart and shopping bag accents -->
+<g filter="url(#soft)">
+ <path d="M70 520h42l35 116h170l35-89H132" stroke="#1769E8" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="174" cy="658" r="17" fill="#17365D"/><circle cx="174" cy="658" r="7" fill="#BBD7F8"/><circle cx="292" cy="658" r="17" fill="#17365D"/><circle cx="292" cy="658" r="7" fill="#BBD7F8"/>
+ <path d="M120 543h58v76h-58z" fill="#FBBF24"/><path d="M130 543v-13a19 19 0 0 1 38 0v13" stroke="#D18A00" stroke-width="7"/>
+ <path d="M925 520h145l-16 185H940z" fill="url(#bag)"/><path d="M958 520v-27a40 40 0 0 1 80 0v27" stroke="#155EEF" stroke-width="12"/><path d="M960 575h74" stroke="#8EDBFF" stroke-width="5" opacity=".7"/>
+</g>
+<path d="M840 600c50-50 83-74 135-89" stroke="#2D8BFF" stroke-width="7" stroke-linecap="round" stroke-dasharray="3 16"/>
+<path d="m960 493 22 17-28 9" stroke="#2D8BFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

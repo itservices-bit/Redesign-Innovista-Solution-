@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function CheckoutCancelled() { return <main className="checkout-page"><section className="checkout-result"><div className="eyebrow">CHECKOUT CANCELLED</div><h1>No problem.</h1><p>Your checkout was cancelled and no successful payment was recorded.</p><Link className="button button-lime" href="/services">Back to services <span>↗</span></Link></section></main>; }

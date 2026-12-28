@@ -1,0 +1,23 @@
+/* components/hero-visual.css */
+.hv {
+  --hv-card:#FFFFFF; --hv-stroke:#D9E5F0; --hv-ink:#12304F; --hv-muted:#5B6B7F;
+  --hv-ring:#A9CBE6; --hv-chip:#FFFFFF; --hv-acc:#29B6F6; --hv-acc2:#0E86CC;
+  --hv-sh:#0B2540; --hv-shop:.10; --hv-mk:transparent;
+  width:100%; max-width:640px; margin-inline:auto;
+}
+.hv svg { width:100%; height:auto; display:block; overflow:visible; }
+
+/* Dark mode: works with class="dark", data-theme="dark", or OS preference */
+.dark .hv, [data-theme="dark"] .hv {
+  --hv-card:#14243D; --hv-stroke:#27425F; --hv-ink:#F1F6FB; --hv-muted:#A3B6CA;
+  --hv-ring:#2C4B6B; --hv-chip:#14243D; --hv-acc:#4FC3F7; --hv-acc2:#4FC3F7;
+  --hv-sh:#000000; --hv-shop:.45; --hv-mk:#3B78B3;
+}
+
+/* Gentle floating cards */
+@media (prefers-reduced-motion: no-preference) {
+  .hv-f1 { animation: hvfloat 7s ease-in-out infinite; }
+  .hv-f2 { animation: hvfloat 8s ease-in-out -2s infinite; }
+  .hv-f3 { animation: hvfloat 9s ease-in-out -4s infinite; }
+}
+@keyframes hvfloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }

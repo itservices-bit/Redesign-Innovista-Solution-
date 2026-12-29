@@ -26,6 +26,14 @@ export type RazorpayPlanExpectation = {
 
 const SUPPORTED_CURRENCIES = ["USD", "INR"];
 
+const TAX_RATES: Record<string, number> = { IN: 0.18 };
+
+export function computeTotalWithTax(amountCents: number, billingCountry: string): { subtotalCents: number; taxCents: number; totalCents: number } {
+  const rate = TAX_RATES[billingCountry] ?? 0;
+  const taxCents = Math.round(amountCents * rate);
+  return { subtotalCents: amountCents, taxCents, totalCents: amountCents + taxCents };
+}
+
 function envForPlan(serviceSlug: string, planId: string, mode: RazorpayMode): string {
   const slug = serviceSlug.toUpperCase().replace(/[^A-Z0-9]/g, "_");
   const plan = planId.toUpperCase().replace(/[^A-Z0-9]/g, "_");
@@ -191,6 +199,11 @@ export const razorpayProvider: PaymentProvider = {
     const expectation = getRazorpayPlanExpectation(input.serviceSlug, input.planId);
     const isSubscription = input.isSubscription ?? expectation?.interval === "monthly";
 
+    const { billingCountry } = input;
+    const baseAmountCents = input.amountCents ?? (expectation ? expectation.amountCents : 0);
+    const tax = billingCountry ? computeTotalWithTax(baseAmountCents, billingCountry) : { subtotalCents: baseAmountCents, taxCents: 0, totalCents: baseAmountCents };
+    const totalCents = tax.totalCents;
+
     if (isSubscription) {
       if (!expectation) {
         throw new Error(`Razorpay plan not configured: ${input.serviceSlug}:${input.planId}`);
@@ -209,6 +222,10 @@ export const razorpayProvider: PaymentProvider = {
           email: input.customerEmail,
           phone: input.customerPhone,
           website: input.website || "",
+          subtotalCents: String(tax.subtotalCents),
+          taxCents: String(tax.taxCents),
+          totalCents: String(totalCents),
+          billingCountry: billingCountry ?? "",
         },
       });
       return {
@@ -216,12 +233,12 @@ export const razorpayProvider: PaymentProvider = {
         providerKey: keyId,
         providerSubscriptionId: result.id,
         checkoutUrl: undefined,
-        amount: expectation.amountCents,
+        amount: totalCents,
         currency: expectation.currency,
       };
     }
 
-    const amount = amountToRazorpayUnits(input.amountCents);
+    const amount = amountToRazorpayUnits(totalCents);
     const currency = expectation?.currency ?? input.currency;
     const result = await createRazorpayOrder({
       amountCents: amount,
@@ -234,6 +251,10 @@ export const razorpayProvider: PaymentProvider = {
         email: input.customerEmail,
         phone: input.customerPhone,
         website: input.website || "",
+        subtotalCents: String(tax.subtotalCents),
+        taxCents: String(tax.taxCents),
+        totalCents: String(totalCents),
+        billingCountry: billingCountry ?? "",
       },
     });
     return {

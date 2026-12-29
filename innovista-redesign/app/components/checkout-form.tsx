@@ -133,6 +133,8 @@ export function CheckoutForm({ serviceSlug, serviceLabel, plan, enabledProviders
         key: data.keyId,
         name: "Innovista Solution",
         description: `${serviceLabel} — ${plan.name}`,
+        amount: data.amount,
+        currency: data.currency,
         prefill: { name: form.name, email: form.email, contact: form.phone },
         notes: { serviceSlug, planId: plan.id, website, company: form.company },
         theme: { color: "#38bdf8" },

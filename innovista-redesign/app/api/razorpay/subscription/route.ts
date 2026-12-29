@@ -42,6 +42,7 @@ export async function POST(request: Request) {
       serviceSlug,
       planId,
       isSubscription: !oneTime,
+      billingCountry: customer?.billingCountry,
     });
 
     return NextResponse.json({

@@ -21,6 +21,7 @@ export type CreatePaymentInput = {
   serviceSlug: string;
   planId: string;
   isSubscription?: boolean;
+  billingCountry?: string;
   metadata?: Record<string, string>;
 };
 

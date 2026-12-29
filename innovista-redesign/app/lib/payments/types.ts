@@ -20,11 +20,12 @@ export type CreatePaymentInput = {
   website?: string;
   serviceSlug: string;
   planId: string;
+  isSubscription?: boolean;
   metadata?: Record<string, string>;
 };
 
 export type CreatePaymentResult = {
-  providerOrderId: string;
+  providerOrderId?: string;
   providerKey?: string;
   providerSubscriptionId?: string;
   checkoutUrl?: string;

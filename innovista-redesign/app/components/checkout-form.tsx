@@ -58,6 +58,7 @@ export function CheckoutForm({ serviceSlug, serviceLabel, plan, enabledProviders
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState("");
   const [processing, setProcessing] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const [availableCities, setAvailableCities] = useState<{ code: string; name: string }[]>([]);
   const update = (key: keyof Fields, value: string | boolean) => setForm((current) => ({ ...current, [key]: value }));
 
@@ -119,14 +120,14 @@ export function CheckoutForm({ serviceSlug, serviceLabel, plan, enabledProviders
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setStatus(""); if (!validate()) return;
+    event.preventDefault(); setStatus(""); setPaymentError(null); if (!validate()) return;
     setProcessing(true); setStatus("Processing...");
     try {
       const website = form.website.trim() ? (form.website.match(/^https?:\/\//i) ? form.website : `https://${form.website}`) : "";
       const isOneTime = plan.cadence === "one-time";
       const response = await fetch("/api/razorpay/subscription", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ serviceSlug, planId: plan.id, customer: { ...form, website }, oneTime: isOneTime }) });
       const data = await response.json();
-      if (!response.ok) { setErrors({ name: data.error ?? "Unable to start checkout." }); setProcessing(false); setStatus(""); return; }
+      if (!response.ok) { setPaymentError(data.error ?? "Unable to start checkout."); setProcessing(false); setStatus(""); return; }
       if (!window.Razorpay) { setErrors({ name: "Payment checkout is loading. Please try again." }); setProcessing(false); setStatus(""); return; }
       const razorpayOptions: Record<string, unknown> = {
         key: data.keyId,
@@ -402,7 +403,7 @@ export function CheckoutForm({ serviceSlug, serviceLabel, plan, enabledProviders
             </div>
 
             {status && <div className="form-status" role="status">{status}</div>}
-
+            {paymentError && <div className="field-error payment-error">{paymentError}</div>}
             <button className="checkout-button" type="submit" disabled={processing}>
               {processing ? (
                 <>

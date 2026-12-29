@@ -11,8 +11,11 @@ export const metadata: Metadata = {
     "Thoughtful digital marketing for ambitious businesses. Build visibility, connect with your audience, and grow with purpose.",
   applicationName: "Innovista Solution",
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/app/apple-icon.png", type: "image/png" }],
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon.png", type: "image/png", sizes: "1600x582" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "1600x582" }],
   },
   openGraph: {
     title: "Innovista Solution | Digital Marketing for What's Next",

@@ -83,7 +83,7 @@ export function ContactJourneyForm() {
 
     const details = [
       `Service: ${service}`,
-      `Budget: ${budgetChoice === "range" ? `INR ${budget}` : "Please help me estimate"}`,
+      `Budget: ${budgetChoice === "range" ? `USD ${budget}` : "Please help me estimate"}`,
       `Name: ${formData.get("name")}`,
       `Email: ${formData.get("email")}`,
       `Phone: ${formData.get("phone") || "Not provided"}`,
@@ -142,8 +142,10 @@ export function ContactJourneyForm() {
               <label className="journey-choice"><input type="radio" name="budget-choice" checked={budgetChoice === "estimate"} onChange={() => setBudgetChoice("estimate")} /> I&apos;d like help estimating</label>
               <label className="journey-choice"><input type="radio" name="budget-choice" checked={budgetChoice === "range"} onChange={() => setBudgetChoice("range")} /> I have a budget range</label>
               {budgetChoice === "range" && (
-                <label htmlFor="enquiry-budget">Approximate monthly budget (INR)
-                  <input id="enquiry-budget" type="number" min="1" step="1" inputMode="numeric" placeholder="Enter an approximate amount" value={budget} onChange={(event) => setBudget(event.target.value)} required />
+                <label htmlFor="enquiry-budget">Approximate monthly budget (USD)
+                  <div className="budget-input-wrap"><span className="budget-prefix">$</span>
+                    <input id="enquiry-budget" type="number" min="1" step="1" inputMode="numeric" placeholder="Enter an approximate amount" value={budget} onChange={(event) => setBudget(event.target.value)} required />
+                  </div>
                 </label>
               )}
               <div className="journey-button-row"><button className="journey-text-button" type="button" onClick={() => setStep(0)}>Back</button><button className="button button-lime" type="button" disabled={budgetChoice === "range" && !budget} onClick={() => setStep(2)}>Continue <span aria-hidden="true">→</span></button></div>

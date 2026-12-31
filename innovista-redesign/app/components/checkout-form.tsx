@@ -59,6 +59,7 @@ export function CheckoutForm({ serviceSlug, serviceLabel, plan, enabledProviders
   const [status, setStatus] = useState("");
   const [processing, setProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [checkoutStarted, setCheckoutStarted] = useState(false);
   const [availableCities, setAvailableCities] = useState<{ code: string; name: string }[]>([]);
   const update = (key: keyof Fields, value: string | boolean) => setForm((current) => ({ ...current, [key]: value }));
 
@@ -138,10 +139,17 @@ export function CheckoutForm({ serviceSlug, serviceLabel, plan, enabledProviders
         prefill: { name: form.name, email: form.email, contact: form.phone },
         notes: { serviceSlug, planId: plan.id, website, company: form.company },
         theme: { color: "#38bdf8" },
-        handler: async (payment: Record<string, string>) => { const verified = await fetch("/api/razorpay/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payment, serviceSlug, planId: plan.id, customer: form }) }); window.location.href = verified.ok ? `/checkout/success?service=${encodeURIComponent(serviceSlug)}&plan=${plan.id}` : `/checkout/failure?reason=verification`; },
-        modal: { ondismiss: () => { window.location.href = `/checkout/cancelled?service=${encodeURIComponent(serviceSlug)}&plan=${plan.id}`; } },
+        handler: async (payment: Record<string, string>) => {
+          const verifyBody = { razorpay_payment_id: payment.razorpay_payment_id, razorpay_subscription_id: payment.razorpay_subscription_id, razorpay_order_id: payment.razorpay_order_id, razorpay_signature: payment.razorpay_signature, serviceSlug, planId: plan.id, customer: form };
+          const verified = await fetch("/api/razorpay/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(verifyBody) });
+          const verdict = await verified.json().catch(() => ({}));
+          window.location.href = verified.ok && verdict.verified ? `/checkout/result?orderId=${encodeURIComponent(verdict.orderId ?? "")}&service=${encodeURIComponent(serviceSlug)}&plan=${encodeURIComponent(plan.id)}` : `/checkout/failure?reason=verification`;
+        },
+        modal: { ondismiss: () => { window.location.href = `/checkout/cancelled?service=${encodeURIComponent(serviceSlug)}&plan=${encodeURIComponent(plan.id)}`; } },
       };
       if (isOneTime) { razorpayOptions.order_id = data.orderId; } else { razorpayOptions.subscription_id = data.subscriptionId; }
+      if (checkoutStarted) { setProcessing(false); setStatus(""); return; }
+      setCheckoutStarted(true);
       const razorpay = new window.Razorpay(razorpayOptions);
       setStatus(""); razorpay.open();
     } catch { setErrors({ name: "Something went wrong. Please try again." }); setProcessing(false); setStatus(""); }

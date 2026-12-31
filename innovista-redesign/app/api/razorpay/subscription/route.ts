@@ -1,60 +1,149 @@
 import { NextResponse } from "next/server";
-import { razorpayProvider, getRazorpayPlanExpectation } from "@/app/lib/payments/razorpay";
+import { razorpayProvider } from "@/app/lib/payments/razorpay";
+import { getServiceData, type Plan } from "@/app/lib/services-data";
 import { isValidPhone } from "@/app/lib/phone";
+import { createOrder, updateOrder, findOrderByCustomerServicePlan } from "@/app/lib/payments/store";
+
+type SubscriptionRequest = {
+  planId: string;
+  serviceSlug: string;
+  oneTime?: boolean;
+  customer: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    website?: string;
+    billingCountry?: string;
+  };
+};
+
+function validateWebsite(website?: string): boolean {
+  if (!website) return true;
+  try {
+    const url = website.match(/^https?:\/\//i) ? website : `https://${website}`;
+    return /^https?:$/.test(new URL(url).protocol);
+  } catch {
+    return false;
+  }
+}
+
+function errorResponse(message: string, status: number) {
+  return NextResponse.json({ error: message }, { status });
+}
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json().catch(() => null);
-    const planId = body?.planId as string;
-    const serviceSlug = body?.serviceSlug as string;
+    const body = (await request.json().catch(() => null)) as SubscriptionRequest | null;
+    const planId = body?.planId;
+    const serviceSlug = body?.serviceSlug;
     const oneTime = body?.oneTime === true;
-    const customer = body?.customer;
+    const customer = body?.customer ?? {};
 
-    let websiteIsValid = !customer?.website;
-    try {
-      const website = customer?.website?.match(/^https?:\/\//i) ? customer.website : `https://${customer?.website}`;
-      if (customer?.website) websiteIsValid = /^https?:$/.test(new URL(website).protocol);
-    } catch { websiteIsValid = false; }
-    const phoneIsValid = !customer?.phone || (typeof customer?.phone === "string" && isValidPhone(customer.phone));
-    const emailIsValid = typeof customer?.email === "string" && /^\S+@\S+\.\S+$/.test(customer.email);
-
-    if (
-      !serviceSlug || !planId ||
-      typeof customer?.name !== "string" || customer.name.trim().length < 2 ||
-      !emailIsValid || !phoneIsValid || !websiteIsValid
-    ) {
-      return NextResponse.json({ error: "Please provide valid checkout details." }, { status: 400 });
+    if (!serviceSlug || typeof planId !== "string" || planId.trim().length === 0) {
+      return errorResponse("Service and plan are required.", 400);
     }
 
-    const expectation = getRazorpayPlanExpectation(serviceSlug, planId);
-    if (!expectation) {
-      return NextResponse.json({ error: "Plan not found." }, { status: 404 });
+    const name = typeof customer.name === "string" ? customer.name.trim() : "";
+    const email = typeof customer.email === "string" ? customer.email.trim() : "";
+    const phone = typeof customer.phone === "string" ? customer.phone.trim() : "";
+    const website = typeof customer.website === "string" ? customer.website.trim() : "";
+
+    if (name.length < 2) {
+      return errorResponse("Please enter your name.", 400);
     }
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      return errorResponse("Please enter a valid email address.", 400);
+    }
+    if (phone && !isValidPhone(phone)) {
+      return errorResponse("Please enter a valid phone number with country code.", 400);
+    }
+    if (website && !validateWebsite(website)) {
+      return errorResponse("Enter a valid website, such as example.com.", 400);
+    }
+
+    // Service and plan are validated on the server from the source of truth;
+    // the frontend is never trusted for pricing or plan identity.
+    const service = getServiceData(serviceSlug);
+    if (!service) {
+      return errorResponse("Service not found.", 404);
+    }
+
+    const plan: Plan | undefined = service.plans.find((p) => p.id === planId);
+    if (!plan) {
+      return errorResponse("Plan not found.", 404);
+    }
+
+    const amountCents = Math.round(plan.priceUsd * 100);
+    const currency = "USD";
+
+    // Idempotency: never create duplicate subscriptions for the same customer,
+    // service, and plan while an order is pending or already paid.
+    const existing = await findOrderByCustomerServicePlan(service.name, plan.name, email);
+    if (existing) {
+      return NextResponse.json({
+        orderId: existing.id,
+        subscriptionId: existing.subscriptionId ?? undefined,
+        keyId: process.env.RAZORPAY_TEST_KEY_ID || process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_API_KEY_ID,
+        currency: existing.currency,
+        amount: existing.amountCents,
+        duplicate: true,
+        status: existing.status,
+      });
+    }
+
+    const order = await createOrder({
+      service: service.name,
+      plan: plan.name,
+      amountCents,
+      currency,
+      status: "CREATED",
+      customerName: name,
+      customerEmail: email,
+      customerPhone: phone,
+      website: website || undefined,
+      provider: "razorpay",
+    });
 
     const result = await razorpayProvider.createPayment({
-      orderId: `rcpt_${Date.now()}`,
-      amountCents: expectation.amountCents,
-      currency: expectation.currency,
-      customerName: customer.name,
-      customerEmail: customer.email,
-      customerPhone: customer.phone ?? "",
-      website: customer.website ?? "",
+      orderId: order.id,
+      amountCents,
+      currency,
+      customerName: name,
+      customerEmail: email,
+      customerPhone: phone,
+      website,
       serviceSlug,
       planId,
       isSubscription: !oneTime,
-      billingCountry: customer?.billingCountry,
     });
 
+    if (!oneTime && !result.providerSubscriptionId) {
+      await updateOrder(order.id, { status: "FAILED" });
+      return errorResponse("Razorpay did not return a subscription.", 502);
+    }
+
+    if (oneTime && result.providerOrderId) {
+      await updateOrder(order.id, { status: "PENDING", providerOrderId: result.providerOrderId });
+    } else if (!oneTime) {
+      await updateOrder(order.id, {
+        status: "PENDING",
+        subscriptionId: result.providerSubscriptionId,
+      });
+    }
+
     return NextResponse.json({
-      orderId: result.providerOrderId ?? undefined,
+      orderId: order.id,
       subscriptionId: result.providerSubscriptionId ?? undefined,
       keyId: result.providerKey,
       currency: result.currency,
-      amount: result.amount / 100,
+      amount: result.amount,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Razorpay could not create the subscription.";
-    const status = message.includes("not configured") ? 503 : 502;
-    return NextResponse.json({ error: message }, { status });
+    if (message.includes("not configured")) {
+      return errorResponse(message, 503);
+    }
+    console.error("Razorpay subscription error:", message);
+    return errorResponse(message, 502);
   }
 }

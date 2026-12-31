@@ -433,13 +433,13 @@ export const servicesData: ServiceData[] = [
       "Create and review responsive design concepts",
       "Prepare approved designs for development",
     ],
-    billingType: "one-time",
+    billingType: "monthly",
     plans: [
       {
         id: "starter",
         name: "Starter",
         priceUsd: 499,
-        billingType: "one-time",
+        billingType: "monthly",
         features: [
           "Sitemap and page planning",
           "Up to 5 page designs",
@@ -452,7 +452,7 @@ export const servicesData: ServiceData[] = [
         id: "professional",
         name: "Professional",
         priceUsd: 999,
-        billingType: "one-time",
+        billingType: "monthly",
         features: [
           "Sitemap and page planning",
           "Up to 10 page designs",
@@ -466,7 +466,7 @@ export const servicesData: ServiceData[] = [
         id: "premium",
         name: "Premium",
         priceUsd: 1999,
-        billingType: "one-time",
+        billingType: "monthly",
         features: [
           "Sitemap and page planning",
           "Up to 20 page designs",
@@ -495,13 +495,13 @@ export const servicesData: ServiceData[] = [
       "Build and review the experience in staging",
       "Prepare the site for launch and handover",
     ],
-    billingType: "one-time",
+    billingType: "monthly",
     plans: [
       {
         id: "starter",
         name: "Starter",
-        priceUsd: 999,
-        billingType: "one-time",
+        priceUsd: 499,
+        billingType: "monthly",
         features: [
           "Responsive frontend implementation",
           "Up to 5 pages",
@@ -513,8 +513,8 @@ export const servicesData: ServiceData[] = [
       {
         id: "professional",
         name: "Professional",
-        priceUsd: 2499,
-        billingType: "one-time",
+        priceUsd: 999,
+        billingType: "monthly",
         features: [
           "Responsive frontend implementation",
           "Up to 10 pages",
@@ -527,8 +527,8 @@ export const servicesData: ServiceData[] = [
       {
         id: "premium",
         name: "Premium",
-        priceUsd: 4999,
-        billingType: "one-time",
+        priceUsd: 1999,
+        billingType: "monthly",
         features: [
           "Responsive frontend implementation",
           "Up to 20 pages",
@@ -557,13 +557,13 @@ export const servicesData: ServiceData[] = [
       "Define a consistent message and visual direction",
       "Apply the direction across agreed channels",
     ],
-    billingType: "one-time",
+    billingType: "monthly",
     plans: [
       {
         id: "starter",
         name: "Starter",
         priceUsd: 299,
-        billingType: "one-time",
+        billingType: "monthly",
         features: [
           "Brand and audience discovery",
           "Digital messaging guidance",
@@ -576,7 +576,7 @@ export const servicesData: ServiceData[] = [
         id: "professional",
         name: "Professional",
         priceUsd: 699,
-        billingType: "one-time",
+        billingType: "monthly",
         features: [
           "Brand and audience discovery",
           "Digital messaging and tone guidance",
@@ -590,7 +590,7 @@ export const servicesData: ServiceData[] = [
         id: "premium",
         name: "Premium",
         priceUsd: 1499,
-        billingType: "one-time",
+        billingType: "monthly",
         features: [
           "Brand and audience discovery",
           "Digital messaging and tone guidance",

@@ -3,10 +3,12 @@ export type OrderStatus = "CREATED" | "PENDING" | "PAID" | "FAILED" | "CANCELLED
 export type PaymentProviderName = "razorpay" | "cashfree" | "paypal" | "stripe";
 
 export type NormalizedPaymentEvent = {
-  orderId: string;
+  orderId?: string;
+  subscriptionId?: string;
   providerPaymentId: string;
+  eventId: string;
   status: OrderStatus;
-  amount: number; // integer cents
+  amount: number; // integer minor units (cents for USD)
   currency: string;
 };
 

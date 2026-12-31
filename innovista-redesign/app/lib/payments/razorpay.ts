@@ -17,11 +17,21 @@ export type RazorpayPlanExpectation = {
   serviceSlug: string;
   planId: string;
   planName: string;
-  amountCents: number;
-  currency: string;
+  amountCents: number; // expected amount in minor units (USD cents)
+  currency: string; // expected settlement currency from services-data (USD)
   interval: BillingType;
   testPlanEnv: string;
   livePlanEnv: string;
+};
+
+export type RazorpayPlanRecord = {
+  id: string;
+  currency: string; // currency of the Razorpay plan (e.g. USD / INR)
+  amount: number; // amount in minor units as defined on the Razorpay plan
+  name: string;
+  period: string;
+  interval: number;
+  active: boolean;
 };
 
 const SUPPORTED_CURRENCIES = ["USD", "INR"];
@@ -32,6 +42,11 @@ export function computeTotalWithTax(amountCents: number, billingCountry: string)
   const rate = TAX_RATES[billingCountry] ?? 0;
   const taxCents = Math.round(amountCents * rate);
   return { subtotalCents: amountCents, taxCents, totalCents: amountCents + taxCents };
+}
+
+function formatMoney(amountCents: number, currency: string): string {
+  const units = currency === "USD" ? 100 : 100;
+  return `${currency} ${(amountCents / units).toFixed(2)}`;
 }
 
 function envForPlan(serviceSlug: string, planId: string, mode: RazorpayMode): string {
@@ -97,6 +112,81 @@ function razorpayApiHeaders(keyId: string, secret: string) {
   };
 }
 
+export async function fetchRazorpayPlan(planId: string, mode: RazorpayMode = "test"): Promise<RazorpayPlanRecord> {
+  const { keyId, secret } = getConfig(mode);
+  if (!keyId || !secret) {
+    throw new Error("Razorpay is not configured. Set RAZORPAY_API_KEY_ID and RAZORPAY_KEY_SECRET (test) or RAZORPAY_LIVE_KEY_ID / RAZORPAY_LIVE_KEY_SECRET (live).");
+  }
+
+  const upstream = await fetch(`https://api.razorpay.com/v1/plans/${encodeURIComponent(planId)}`, {
+    method: "GET",
+    headers: razorpayApiHeaders(keyId, secret),
+  });
+
+  const result = await upstream.json().catch(() => null);
+  if (!upstream.ok) {
+    throw new Error(result?.error?.description || `Unable to fetch Razorpay plan ${planId}.`);
+  }
+
+  const item = result?.item ?? {};
+  return {
+    id: String(result.id ?? planId),
+    currency: String(item.currency ?? "").toUpperCase(),
+    amount: Number(item.amount ?? item.unit_amount ?? 0),
+    name: String(item.name ?? ""),
+    period: String(result.period ?? ""),
+    interval: Number(result.interval ?? 0),
+    active: Boolean(item.active),
+  };
+}
+
+export async function validateRazorpayPlanForSubscription(
+  expectation: RazorpayPlanExpectation,
+  planId: string,
+  mode: RazorpayMode = "test",
+): Promise<RazorpayPlanRecord> {
+  const plan = await fetchRazorpayPlan(planId, mode);
+  const problems: string[] = [];
+  if (!plan.active) {
+    problems.push(`Razorpay plan ${planId} is not active.`);
+  }
+  if (plan.currency !== expectation.currency.toUpperCase()) {
+    problems.push(
+      `Razorpay plan ${planId} (${plan.name}) uses ${plan.currency}, but ${expectation.serviceSlug} ${expectation.planName} is priced in ${expectation.currency} (${formatMoney(expectation.amountCents, expectation.currency)}). Do not reuse ${plan.currency} plans for ${expectation.currency} subscriptions.`,
+    );
+  }
+  if (plan.amount !== expectation.amountCents) {
+    problems.push(
+      `Razorpay plan ${planId} amount ${formatMoney(plan.amount, plan.currency)} does not match expected ${formatMoney(expectation.amountCents, expectation.currency)}.`,
+    );
+  }
+  if (problems.length > 0) {
+    problems.push(
+      `Create a ${expectation.currency} plan in the Razorpay Dashboard and set its ID in ${expectation.testPlanEnv} (test) / ${expectation.livePlanEnv} (live). International recurring payments must be enabled on the Razorpay account before ${expectation.currency} plans can be created.`,
+    );
+    throw new Error(problems.join(" "));
+  }
+  return plan;
+}
+
+export async function fetchRazorpaySubscription(subscriptionId: string, mode: RazorpayMode = "test"): Promise<{ id: string; status: string; current_start?: number }> {
+  const { keyId, secret } = getConfig(mode);
+  if (!keyId || !secret) {
+    throw new Error("Razorpay is not configured. Set RAZORPAY_API_KEY_ID and RAZORPAY_KEY_SECRET (test) or RAZORPAY_LIVE_KEY_ID / RAZORPAY_LIVE_KEY_SECRET (live).");
+  }
+
+  const upstream = await fetch(`https://api.razorpay.com/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+    method: "GET",
+    headers: razorpayApiHeaders(keyId, secret),
+  });
+
+  const result = await upstream.json().catch(() => null);
+  if (!upstream.ok) {
+    throw new Error(result?.error?.description || `Unable to fetch Razorpay subscription ${subscriptionId}.`);
+  }
+  return { id: String(result.id ?? subscriptionId), status: String(result.status ?? ""), current_start: result.current_start ?? undefined };
+}
+
 export async function createRazorpayOrder(input: {
   amountCents: number;
   currency: string;
@@ -134,10 +224,29 @@ export async function createRazorpaySubscription(input: {
   totalCount?: number;
   customerNotify?: number;
   notes?: Record<string, unknown>;
-}): Promise<{ id: string }> {
-  const { keyId, secret } = getConfig();
+  expectCurrency?: string;
+  expectAmountCents?: number;
+}): Promise<{ id: string; currency: string; amount: number }> {
+  const { keyId, secret, mode } = getConfig();
   if (!keyId || !secret) {
     throw new Error("Razorpay is not configured. Set RAZORPAY_API_KEY_ID and RAZORPAY_KEY_SECRET (test) or RAZORPAY_LIVE_KEY_ID / RAZORPAY_LIVE_KEY_SECRET (live).");
+  }
+
+  if (input.expectCurrency && input.expectAmountCents !== undefined) {
+    await validateRazorpayPlanForSubscription(
+      {
+        serviceSlug: "",
+        planId: input.planId,
+        planName: "",
+        amountCents: input.expectAmountCents,
+        currency: input.expectCurrency,
+        interval: "monthly",
+        testPlanEnv: "",
+        livePlanEnv: "",
+      },
+      input.planId,
+      mode,
+    );
   }
 
   const body: Record<string, unknown> = {
@@ -158,7 +267,11 @@ export async function createRazorpaySubscription(input: {
     throw new Error(result?.error?.description || "Razorpay could not create the subscription.");
   }
 
-  return { id: result.id };
+  return {
+    id: result.id,
+    currency: String(result.currency ?? input.expectCurrency ?? "USD").toUpperCase(),
+    amount: Number(result.amount ?? input.expectAmountCents ?? 0),
+  };
 }
 
 export async function verifyRazorpayPayment(input: {
@@ -180,7 +293,10 @@ export async function verifyRazorpayPayment(input: {
     return false;
   }
   const expected = crypto.createHmac("sha256", secret).update(`${input.paymentId}|${reference}`).digest("hex");
-  return expected.length === input.signature.length && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(input.signature));
+  if (expected.length !== input.signature.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(input.signature));
 }
 
 export function isRazorpayCurrencySupported(currency: string): boolean {
@@ -215,6 +331,8 @@ export const razorpayProvider: PaymentProvider = {
       }
       const result = await createRazorpaySubscription({
         planId: planIdFromEnv,
+        expectCurrency: expectation.currency,
+        expectAmountCents: expectation.amountCents,
         notes: {
           serviceSlug: input.serviceSlug,
           planId: input.planId,
@@ -233,8 +351,8 @@ export const razorpayProvider: PaymentProvider = {
         providerKey: keyId,
         providerSubscriptionId: result.id,
         checkoutUrl: undefined,
-        amount: totalCents,
-        currency: expectation.currency,
+        amount: result.amount,
+        currency: result.currency,
       };
     }
 
@@ -280,7 +398,7 @@ export const razorpayProvider: PaymentProvider = {
     }
 
     const payload = JSON.parse(rawBody);
-    const event = payload.event as string;
+    const event = String(payload.event ?? "");
     const payment = payload.payload?.payment?.entity || {};
     const order = payload.payload?.order?.entity || {};
     const subscription = payload.payload?.subscription?.entity || {};
@@ -288,19 +406,22 @@ export const razorpayProvider: PaymentProvider = {
     let status: OrderStatus = "PENDING";
     if (event === "payment.captured" || event === "order.paid" || event === "subscription.charged" || event === "subscription.payment_captured") {
       status = "PAID";
-    } else if (event === "payment.failed" || event === "order.failed" || event === "subscription.cancelled" || event === "subscription.expired") {
+    } else if (event === "payment.failed" || event === "order.failed") {
       status = "FAILED";
-    } else if (event === "order.cancelled") {
+    } else if (event === "subscription.cancelled" || event === "subscription.halted" || event === "subscription.expired" || event === "subscription.completed" || event === "order.cancelled") {
       status = "CANCELLED";
+    } else if (event === "subscription.authenticated" || event === "subscription.activated" || event === "subscription.pending") {
+      status = "PENDING";
     }
 
-    const orderIdSource = subscription?.id ? `sub_${subscription.id}` : order.receipt?.replace("rcpt_", "") ?? order.id;
     return {
-      orderId: orderIdSource,
-      providerPaymentId: payment.id || order.id || subscription.id || "",
+      orderId: subscription?.id ? undefined : order.receipt?.replace("rcpt_", "") ?? order.id ?? undefined,
+      subscriptionId: subscription?.id ?? undefined,
+      providerPaymentId: payment.id || subscription.id || order.id || "",
+      eventId: String(payload.id ?? ""),
       status,
-      amount: Number(payment.amount || order.amount || subscription.amount || 0),
-      currency: payment.currency || order.currency || subscription.currency || "USD",
+      amount: Number(payment.amount || subscription.amount || order.amount || 0),
+      currency: (payment.currency || subscription.currency || order.currency || "USD").toUpperCase(),
     };
   },
 };

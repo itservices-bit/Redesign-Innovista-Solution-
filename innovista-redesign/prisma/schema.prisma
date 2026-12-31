@@ -30,6 +30,7 @@ model Order {
   provider        String
   providerOrderId String?
   providerPaymentId String?
+  subscriptionId  String? @unique
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
 }
